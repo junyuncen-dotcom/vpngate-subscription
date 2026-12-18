@@ -26,6 +26,8 @@ def fetch_rows():
                 continue
             try:
                 row["_score"] = int(row["Score"]); row["_speed"] = int(row["Speed"])
+                row["_sessions"] = int(row.get("NumVpnSessions") or 0)
+                row["_uptime"] = int(row.get("Uptime") or 0)
             except Exception:
                 continue
             key = (cc, row["IP"])
@@ -48,6 +50,8 @@ def fetch_rows():
                 continue
             try:
                 row["_score"] = int(row["Score"]); row["_speed"] = int(row["Speed"])
+                row["_sessions"] = int(row.get("NumVpnSessions") or 0)
+                row["_uptime"] = int(row.get("Uptime") or 0)
             except Exception:
                 continue
             key = (cc, row["IP"])
@@ -155,8 +159,14 @@ def main():
         pool.sort(key=lambda x: (tier(x[0]), -x[0]["_score"]))
         # Pure residential only: ip-api proxy=false AND hosting=false.
         # No proxy-only, unknown, hosting or public-vpn spares, ever.
+        # TCP only (UDP chains poorly), actively used and long-lived
+        # volunteers first: dead/stale list entries are the main cause
+        # of Error nodes in the client.
         main_pool = [(r, o) for r, o in pool if tier(r) == 0
                      and r["_speed"] >= 5_000_000
+                     and o["proto"].startswith("tcp")
+                     and r.get("_sessions", 0) >= 10
+                     and r.get("_uptime", 0) > 0
                      and reachable.get(r["IP"], True)]
         chosen = main_pool[:cap]
         selected[cc] = chosen
