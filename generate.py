@@ -106,6 +106,79 @@ def ip_verdicts(ips):
                 verdicts[item["query"]] = item
     return verdicts
 
+
+def _fetch_text(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return r.read().decode("utf-8", "replace")
+
+def _strip_html(html):
+    text = re.sub(r"(?is)<(script|style).*?</\1>", " ", html)
+    text = re.sub(r"(?s)<[^>]+>", " ", text)
+    return re.sub(r"\s+", " ", text)
+
+_FRAUD_CACHE = None
+def fraud_verdict(ip):
+    """Scamalytics + IP2Location fraud gate, cached 7 days in
+    fraud_cache.json next to this script. Returns (ok, detail).
+    ok=False only on a positive bad verdict; source failures keep
+    the node but are reported as unverified."""
+    global _FRAUD_CACHE
+    import os, time
+    cache_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              "fraud_cache.json")
+    if _FRAUD_CACHE is None:
+        try:
+            _FRAUD_CACHE = json.load(open(cache_path))
+        except Exception:
+            _FRAUD_CACHE = {}
+    now = int(time.time())
+    hit = _FRAUD_CACHE.get(ip)
+    if hit and now - hit.get("ts", 0) < 7 * 86400:
+        return hit["ok"], hit.get("detail", {})
+    detail, ok, verified = {}, True, False
+    try:
+        text = _strip_html(_fetch_text("https://scamalytics.com/ip/" + ip))
+        m = re.search(r"Fraud Score:\s*(\d+)", text)
+        if m:
+            verified = True
+            detail["scamalytics_fraud"] = int(m.group(1))
+            if detail["scamalytics_fraud"] > 10:
+                ok = False
+        for label, key in [("Anonymizing VPN", "vpn"), ("Public Proxy", "pp"),
+                           ("Web Proxy", "wp"), ("Datacenter", "dc"),
+                           ("Server", "server"), ("Tor Exit Node", "tor")]:
+            m = re.search(re.escape(label) + r"\s+(Yes|No|Unknown)\b", text, re.I)
+            if m:
+                detail["scam_" + key] = m.group(1).capitalize()
+                if detail["scam_" + key] == "Yes":
+                    ok = False
+        hits = [n for n in ("Firehol", "IPsum", "Spamhaus", "X4Bnet",
+                            "Barracuda", "SORBS")
+                if re.search(re.escape(n) + r"(?:\s+\w+){0,3}?\s+Yes\b", text, re.I)]
+        detail["blacklist_hits"] = hits
+        if hits:
+            ok = False
+    except Exception:
+        detail["scamalytics"] = "unverified"
+    try:
+        d = json.loads(_fetch_text("https://api.ip2location.io/?ip=" + ip))
+        if "is_proxy" in d:
+            verified = True
+            detail["ip2_is_proxy"] = d["is_proxy"]
+            if d["is_proxy"]:
+                ok = False
+    except Exception:
+        detail["ip2location"] = "unverified"
+    detail["verified"] = verified
+    _FRAUD_CACHE[ip] = {"ok": ok, "detail": detail, "ts": now}
+    try:
+        with open(cache_path, "w") as f:
+            json.dump(_FRAUD_CACHE, f)
+    except Exception:
+        pass
+    return ok, detail
+
 def tcp_ok(server, port):
     try:
         with socket.create_connection((server, port), timeout=3):
@@ -168,7 +241,15 @@ def main():
                      and r.get("_sessions", 0) >= 10
                      and r.get("_uptime", 0) > 0
                      and reachable.get(r["IP"], True)]
-        chosen = main_pool[:cap]
+        chosen, fraud_checked = [], 0
+        for r, o in main_pool:
+            if len(chosen) >= cap or fraud_checked >= cap * 3:
+                break
+            fraud_checked += 1
+            ok, detail = fraud_verdict(r["IP"])
+            r["_fraud"] = detail
+            if ok:
+                chosen.append((r, o))
         selected[cc] = chosen
         report[cc] = {
             "candidates": len(pool),

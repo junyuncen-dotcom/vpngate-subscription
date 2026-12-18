@@ -91,6 +91,14 @@ def main():
                 time.sleep(0.3)
                 data, _ = via_proxy("https://api.ipify.org?format=json", 20)
                 rec["exit_ip"] = json.loads(data).get("ip")
+                try:
+                    idata, _ = via_proxy("https://my.ippure.com/v1/info", 20)
+                    ij = json.loads(idata)
+                    rec["ippure_fraud"] = ij.get("fraudScore")
+                    rec["ippure_residential"] = ij.get("isResidential")
+                except Exception:
+                    rec["ippure_fraud"] = None
+                    rec["ippure_residential"] = None
                 data, dt = via_proxy(
                     "https://speed.cloudflare.com/__down?bytes=2000000", 30)
                 rec["mbps"] = round(len(data) * 8 / dt / 1e6, 2)
@@ -99,6 +107,10 @@ def main():
                 results.append(rec); continue
             if rec["exit_ip"] != server:
                 rec["reason"] = "exit IP mismatch (fraud/relay)"
+            elif rec.get("ippure_residential") is False:
+                rec["reason"] = "IPPure says not residential"
+            elif rec.get("ippure_fraud") is not None and rec["ippure_fraud"] > 10:
+                rec["reason"] = "IPPure fraud %s > 10" % rec["ippure_fraud"]
             elif not rec["delay_ms"] or rec["delay_ms"] > MAX_DELAY:
                 rec["reason"] = "delay over %d ms" % MAX_DELAY
             elif rec["mbps"] < MIN_MBPS:
