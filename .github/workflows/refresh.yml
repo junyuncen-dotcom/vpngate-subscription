@@ -1,0 +1,43 @@
+name: refresh-subscription
+
+on:
+  schedule:
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mihomo and PyYAML
+        run: |
+          pip install --quiet pyyaml
+          mkdir -p bin
+          curl -sSL -o bin/mihomo.gz https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-compatible-v1.19.35.gz
+          gzip -dc bin/mihomo.gz > bin/mihomo
+          chmod +x bin/mihomo
+          ./bin/mihomo -v
+
+      - name: Quality-gated regeneration (pure residential only)
+        run: python3 quality_check.py
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- sub.yaml report.json; then
+            echo "no change"
+          else
+            git config user.name "subscription-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add sub.yaml report.json
+            git commit -m "refresh $(date -u +%FT%TZ)"
+            git push
+          fi
