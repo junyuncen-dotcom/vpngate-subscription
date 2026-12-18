@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Generate a Mihomo/FlClash YAML from the public VPN Gate list.
+
+Written for Jacob's one-off subscription: JP/KR are the thick pools in
+VPN Gate; SG/TW/US are included because he asked for those countries in
+the URnetwork work, with empty/thin pools reported honestly.
+"""
+import base64, concurrent.futures, csv, hashlib, io, ipaddress, json, re, socket, sys
+import urllib.request
+
+ENDPOINTS = ["https://www.vpngate.net/api/iphone/", "https://www.vpngate.jp/api/iphone/",
+             "https://raw.githubusercontent.com/GeorgeXie2333/vpngate-list-mirror/main/data/vpngate.csv"]
+CAPS = {"JP": 16, "KR": 16, "SG": 8, "TW": 8, "US": 8}
+TOKEN = re.compile(r"^[A-Za-z0-9._:-]+$")
+
+def fetch_rows():
+    rows = {}
+    if len(sys.argv) > 2:  # local CSV snapshot (e.g. HTTPS mirror)
+        with open(sys.argv[2], encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        lines = [l[1:] if l.startswith("#") else l for l in text.splitlines()
+                 if l.strip() and not l.startswith("*")]
+        for row in csv.DictReader(io.StringIO("\n".join(lines))):
+            cc = row.get("CountryShort")
+            if cc not in CAPS or not row.get("IP"):
+                continue
+            try:
+                row["_score"] = int(row["Score"]); row["_speed"] = int(row["Speed"])
+            except Exception:
+                continue
+            key = (cc, row["IP"])
+            if key not in rows or row["_score"] > rows[key]["_score"]:
+                rows[key] = row
+        return list(rows.values())
+    for url in ENDPOINTS:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                text = r.read().decode("utf-8", "replace")
+        except Exception as e:
+            print("fetch failed", url, e, file=sys.stderr)
+            continue
+        lines = [l[1:] if l.startswith("#") else l for l in text.splitlines()
+                 if l.strip() and not l.startswith("*")]
+        for row in csv.DictReader(io.StringIO("\n".join(lines))):
+            cc = row.get("CountryShort")
+            if cc not in CAPS or not row.get("IP"):
+                continue
+            try:
+                row["_score"] = int(row["Score"]); row["_speed"] = int(row["Speed"])
+            except Exception:
+                continue
+            key = (cc, row["IP"])
+            if key not in rows or row["_score"] > rows[key]["_score"]:
+                rows[key] = row
+    return list(rows.values())
+
+def parse_ovpn(b64):
+    cfg = base64.b64decode("".join(b64.split()), validate=True).decode("utf-8", "replace")
+    def block(tag):
+        m = re.search(r"<%s>\s*(.*?)\s*</%s>" % (tag, tag), cfg, re.S)
+        return m.group(1).strip() if m else None
+    remote = re.search(r"^remote\s+(\S+)\s+(\d+)", cfg, re.M)
+    proto = re.search(r"^proto\s+([A-Za-z0-9-]+)", cfg, re.M)
+    cipher = re.search(r"^cipher\s+(\S+)", cfg, re.M)
+    auth = re.search(r"^auth\s+(\S+)", cfg, re.M)
+    if not remote or not proto:
+        return None
+    out = {"server": remote.group(1), "port": int(remote.group(2)),
+           "proto": proto.group(1).lower(),
+           "cipher": cipher.group(1) if cipher else "AES-128-CBC",
+           "auth": (auth.group(1).upper() if auth else "SHA1"),
+           "ca": block("ca"), "cert": block("cert"), "key": block("key")}
+    if not out["ca"] or not (out["proto"].startswith("tcp") or out["proto"].startswith("udp")):
+        return None
+    if not all(TOKEN.match(str(out[k])) for k in ("server", "cipher", "auth")):
+        return None
+    if not 1 <= out["port"] <= 65535:
+        return None
+    return out
+
+def ip_verdicts(ips):
+    verdicts = {}
+    for i in range(0, len(ips), 100):
+        chunk = ips[i:i + 100]
+        body = json.dumps([{"query": ip} for ip in chunk]).encode()
+        data = None
+        for attempt in range(3):
+            req = urllib.request.Request(
+                "http://ip-api.com/batch?fields=query,status,proxy,hosting,isp,countryCode",
+                data=body, headers={"Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    data = json.loads(r.read().decode())
+                break
+            except Exception as e:
+                print("ip-api batch attempt", attempt, "failed:", e, file=sys.stderr)
+        if data is None:
+            continue
+        for item in data:
+            if item.get("status") == "success":
+                verdicts[item["query"]] = item
+    return verdicts
+
+def tcp_ok(server, port):
+    try:
+        with socket.create_connection((server, port), timeout=3):
+            return True
+    except Exception:
+        return False
+
+def indent_block(text, spaces):
+    pad = " " * spaces
+    return "\n".join(pad + l for l in text.splitlines())
+
+def main():
+    rows = fetch_rows()
+    candidates = []
+    for row in rows:
+        if row["HostName"].startswith("public-vpn"):
+            continue
+        try:
+            o = parse_ovpn(row["OpenVPN_ConfigData_Base64"])
+        except Exception:
+            continue
+        if not o:
+            continue
+        try:
+            if str(ipaddress.ip_address(o["server"])) != row["IP"]:
+                continue
+        except ValueError:
+            pass  # hostname remote: keep, unverified
+        candidates.append((row, o))
+    verdicts = ip_verdicts(sorted({r["IP"] for r, _ in candidates}))
+
+    def tier(row):
+        v = verdicts.get(row["IP"])
+        if v is None: return 2
+        if v.get("hosting"): return 3
+        return 1 if v.get("proxy") else 0
+
+    # TCP reachability for tcp nodes (udp left untested, not penalised)
+    tcp_targets = [(r["IP"], o["server"], o["port"]) for r, o in candidates
+                   if o["proto"].startswith("tcp")]
+    reachable = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as ex:
+        futs = {ex.submit(tcp_ok, s, p): ip for ip, s, p in tcp_targets}
+        for f in concurrent.futures.as_completed(futs):
+            reachable[futs[f]] = f.result()
+
+    selected, report = {}, {}
+    for cc, cap in CAPS.items():
+        pool = [(r, o) for r, o in candidates if r["CountryShort"] == cc
+                and verdicts.get(r["IP"], {}).get("countryCode", cc) == cc]
+        pool.sort(key=lambda x: (tier(x[0]), -x[0]["_score"]))
+        main_pool = [(r, o) for r, o in pool if tier(r) < 3
+                     and reachable.get(r["IP"], True)]
+        spares = [(r, o) for r, o in pool if tier(r) == 3
+                  and reachable.get(r["IP"], True)]
+        chosen = main_pool[:cap]
+        if len(chosen) < 3:
+            chosen += spares[:3 - len(chosen)]
+        selected[cc] = chosen
+        report[cc] = {
+            "candidates": len(pool),
+            "clean": sum(1 for r, _ in pool if tier(r) == 0),
+            "proxy_only": sum(1 for r, _ in pool if tier(r) == 1),
+            "unknown": sum(1 for r, _ in pool if tier(r) == 2),
+            "hosting": sum(1 for r, _ in pool if tier(r) == 3),
+            "selected": len(chosen),
+            "selected_tcp_reachable": sum(1 for r, o in chosen
+                                          if o["proto"].startswith("tcp") and reachable.get(r["IP"])),
+            "selected_udp_untested": sum(1 for r, o in chosen if o["proto"].startswith("udp")),
+            "isps": sorted({verdicts[r["IP"]].get("isp", "?") for r, _ in chosen
+                            if r["IP"] in verdicts})[:6],
+        }
+
+    proxies, groups, all_names = [], [], []
+    for cc in CAPS:
+        names = []
+        for i, (row, o) in enumerate(selected[cc], 1):
+            suffix = hashlib.sha1(row["IP"].encode()).hexdigest()[:4]
+            spare = "·备胎" if tier(row) == 3 else ""
+            name = "%s-%02d-%s%s" % (cc, i, suffix, spare)
+            names.append(name); all_names.append(name)
+            p = ['  - name: %s' % json.dumps(name, ensure_ascii=False),
+                 "    type: openvpn",
+                 "    server: %s" % o["server"],
+                 "    port: %d" % o["port"],
+                 "    proto: %s" % o["proto"],
+                 "    udp: %s" % ("true" if o["proto"].startswith("udp") else "false"),
+                 '    username: "vpn"', '    password: "vpn"',
+                 "    cipher: %s" % o["cipher"],
+                 "    data-ciphers: [%s]" % o["cipher"],
+                 "    data-ciphers-fallback: %s" % o["cipher"],
+                 "    auth: %s" % o["auth"],
+                 '    comp-lzo: "no"',
+                 "    ca: |", indent_block(o["ca"], 6)]
+            if o["cert"]:
+                p += ["    cert: |", indent_block(o["cert"], 6)]
+            if o["key"]:
+                p += ["    key: |", indent_block(o["key"], 6)]
+            proxies.append("\n".join(p))
+        if names:
+            groups.append("\n".join(
+                ['  - name: %s' % json.dumps("自动-" + cc, ensure_ascii=False),
+                 "    type: url-test",
+                 '    url: "https://www.gstatic.com/generate_204"',
+                 "    interval: 300", "    tolerance: 100", "    lazy: false",
+                 "    proxies:"] +
+                ["      - %s" % json.dumps(n, ensure_ascii=False) for n in names]))
+    auto = ["自动-" + cc for cc in CAPS if selected[cc]]
+    select_group = "\n".join(
+        ['  - name: "节点选择"', "    type: select", "    proxies:"] +
+        ["      - %s" % json.dumps(n, ensure_ascii=False) for n in auto + all_names])
+    yaml = "\n".join([
+        "mixed-port: 7890", "allow-lan: false", "mode: rule",
+        "log-level: info", "ipv6: false",
+        "dns:", "  enable: true", "  ipv6: false",
+        "  nameserver:", "    - 8.8.8.8", "    - 1.1.1.1", "",
+        "proxies:", "\n".join(proxies), "",
+        "proxy-groups:", select_group, "\n".join(groups), "",
+        "rules:", "  - MATCH,节点选择", ""])
+    out = sys.argv[1] if len(sys.argv) > 1 else "sub.yaml"
+    if len(all_names) < 10:
+        print("ERROR: only %d usable nodes; keeping previous %s" % (len(all_names), out),
+              file=sys.stderr)
+        sys.exit(1)
+    with open(out + ".tmp", "w") as f:
+        f.write(yaml)
+    import os
+    os.replace(out + ".tmp", out)
+    print(json.dumps({"out": out, "total": len(all_names), "report": report},
+                     ensure_ascii=False, indent=1))
+
+if __name__ == "__main__":
+    main()
