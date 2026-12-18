@@ -10,7 +10,7 @@ import urllib.request
 
 ENDPOINTS = ["https://www.vpngate.net/api/iphone/", "https://www.vpngate.jp/api/iphone/",
              "https://raw.githubusercontent.com/GeorgeXie2333/vpngate-list-mirror/main/data/vpngate.csv"]
-CAPS = {"JP": 16, "KR": 16, "SG": 8, "TW": 8, "US": 8}
+CAPS = {"JP": 12, "KR": 12, "SG": 8, "TW": 8, "US": 8}
 TOKEN = re.compile(r"^[A-Za-z0-9._:-]+$")
 
 def fetch_rows():
@@ -236,9 +236,9 @@ def main():
         # volunteers first: dead/stale list entries are the main cause
         # of Error nodes in the client.
         main_pool = [(r, o) for r, o in pool if tier(r) == 0
-                     and r["_speed"] >= 5_000_000
+                     and r["_speed"] >= 20_000_000
                      and o["proto"].startswith("tcp")
-                     and r.get("_sessions", 0) >= 10
+                     and r.get("_sessions", 0) >= 20
                      and r.get("_uptime", 0) > 0
                      and reachable.get(r["IP"], True)]
         chosen, fraud_checked = [], 0
