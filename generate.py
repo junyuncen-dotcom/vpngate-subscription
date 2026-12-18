@@ -178,9 +178,10 @@ def main():
     for cc in CAPS:
         names = []
         for i, (row, o) in enumerate(selected[cc], 1):
-            suffix = hashlib.sha1(row["IP"].encode()).hexdigest()[:4]
-            spare = "·备胎" if tier(row) == 3 else ""
-            name = "%s-%02d-%s%s" % (cc, i, suffix, spare)
+            label = {"JP": "🇯🇵日本家宽", "KR": "🇰🇷韩国家宽",
+                     "SG": "🇸🇬新加坡家宽", "TW": "🇹🇼台湾家宽",
+                     "US": "🇺🇸美国家宽"}[cc]
+            name = "%s-%02d" % (label, i)
             names.append(name); all_names.append(name)
             p = ['  - name: %s' % json.dumps(name, ensure_ascii=False),
                  "    type: openvpn",
