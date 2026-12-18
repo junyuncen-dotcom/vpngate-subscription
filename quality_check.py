@@ -71,7 +71,10 @@ def main():
                 time.sleep(0.2)
         for p in proxies:
             name, server = p["name"], str(p["server"])
-            rec = {"name": name, "server": server, "country": name[:2],
+            cc = next((c for c, kw in (("JP", "日本"), ("KR", "韩国"),
+                       ("SG", "新加坡"), ("TW", "台湾"), ("US", "美国"))
+                       if kw in name), "??")
+            rec = {"name": name, "server": server, "country": cc,
                    "exit_ip": None, "delay_ms": None, "mbps": None,
                    "pass": False, "reason": ""}
             try:
