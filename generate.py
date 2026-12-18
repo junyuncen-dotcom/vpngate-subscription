@@ -10,7 +10,8 @@ import urllib.request
 
 ENDPOINTS = ["https://www.vpngate.net/api/iphone/", "https://www.vpngate.jp/api/iphone/",
              "https://raw.githubusercontent.com/GeorgeXie2333/vpngate-list-mirror/main/data/vpngate.csv"]
-CAPS = {"JP": 16, "TW": 8, "SG": 8, "KR": 16, "US": 4}
+CAPS = {"JP": 16, "TW": 8, "SG": 8, "KR": 16, "US": 8}
+DEFAULT_CAP = 8  # any other country: quality nodes welcome, no region limit
 TOKEN = re.compile(r"^[A-Za-z0-9._:-]+$")
 
 def fetch_rows():
@@ -181,6 +182,40 @@ def fraud_verdict(ip):
         pass
     return ok, detail
 
+
+def load_client_feedback():
+    """Jacob's client delay-test feedback (client-verified.json) plus the
+    previous sub.yaml node IPs. Used only to rank candidates that already
+    pass every gate: proven-alive nodes are retained first, nodes that
+    timed out in his client within 24h go last. Gates are unchanged."""
+    import os, time
+    alive, dead, prev = set(), set(), set()
+    base = os.path.dirname(os.path.abspath(__file__))
+    try:
+        data = json.load(open(os.path.join(base, "client-verified.json")))
+        now = time.time()
+        for e in data.get("entries", []):
+            try:
+                from datetime import datetime
+                ts = datetime.fromisoformat(e["at"]).timestamp()
+            except Exception:
+                continue
+            age_h = (now - ts) / 3600.0
+            if e.get("status") == "alive" and age_h <= 72:
+                alive.add(e["ip"])
+            elif e.get("status") == "dead" and age_h <= 24:
+                dead.add(e["ip"])
+    except Exception:
+        pass
+    try:
+        for line in open(os.path.join(base, "sub.yaml")):
+            m = re.search(r"server:\s*(\d+\.\d+\.\d+\.\d+)", line)
+            if m:
+                prev.add(m.group(1))
+    except Exception:
+        pass
+    return alive, dead, prev
+
 def tcp_ok(server, port):
     try:
         with socket.create_connection((server, port), timeout=3):
@@ -228,7 +263,10 @@ def main():
             reachable[futs[f]] = f.result()
 
     selected, report = {}, {}
-    for cc, cap in CAPS.items():
+    countries = list(CAPS) + sorted({r["CountryShort"] for r, _ in candidates}
+                                    - set(CAPS))
+    for cc in countries:
+        cap = CAPS.get(cc, DEFAULT_CAP)
         pool = [(r, o) for r, o in candidates if r["CountryShort"] == cc
                 and verdicts.get(r["IP"], {}).get("countryCode", cc) == cc]
         pool.sort(key=lambda x: (tier(x[0]), -x[0]["_score"]))
@@ -243,8 +281,17 @@ def main():
                      and r.get("_uptime", 0) > 0]
         # TCP first (chains more reliably), UDP kept as fill: the
         # client's own delay test showed UDP nodes working via hy2.
-        main_pool.sort(key=lambda x: (0 if x[1]["proto"].startswith("tcp") else 1,
-                                      -x[0]["_score"]))
+        # Client feedback breaks ties before score: nodes Jacob proved
+        # alive in Clash Verge are retained, nodes that timed out there
+        # within 24h go last, previously published nodes get stability
+        # preference so the pool stops churning proven exits away.
+        _alive, _dead, _prev = load_client_feedback()
+        main_pool.sort(key=lambda x: (
+            1 if x[0]["IP"] in _dead else 0,
+            0 if x[1]["proto"].startswith("tcp") else 1,
+            0 if x[0]["IP"] in _alive else 1,
+            0 if x[0]["IP"] in _prev else 1,
+            -x[0]["_score"]))
         clean, flagged, fraud_checked = [], [], 0
         for r, o in main_pool:
             if len(clean) >= cap or fraud_checked >= cap * 3:
@@ -280,7 +327,12 @@ def main():
         for i, (row, o) in enumerate(selected[cc], 1):
             label = {"JP": "🇯🇵日本家宽", "KR": "🇰🇷韩国家宽",
                      "SG": "🇸🇬新加坡家宽", "TW": "🇹🇼台湾家宽",
-                     "US": "🇺🇸美国家宽"}[cc]
+                     "US": "🇺🇸美国家宽", "DE": "🇩🇪德国家宽",
+                     "GB": "🇬🇧英国家宽", "FR": "🇫🇷法国家宽",
+                     "CA": "🇨🇦加拿大家宽", "AU": "🇦🇺澳大利亚家宽",
+                     "NL": "🇳🇱荷兰家宽", "ES": "🇪🇸西班牙家宽",
+                     "IT": "🇮🇹意大利家宽", "HK": "🇭🇰香港家宽",
+                     "PL": "🇵🇱波兰家宽"}.get(cc, cc + "家宽")
             # Stable name from the IP tail so a manual selection in the
             # client keeps pointing at the same exit across daily updates.
             tail = "-".join(row["IP"].split(".")[-2:])
