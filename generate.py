@@ -265,14 +265,20 @@ def main():
                             if r["IP"] in verdicts})[:6],
         }
 
-    proxies, groups, all_names = [], [], []
+    proxies, groups, all_names, seen_names = [], [], [], set()
     for cc in CAPS:
         names = []
         for i, (row, o) in enumerate(selected[cc], 1):
             label = {"JP": "🇯🇵日本家宽", "KR": "🇰🇷韩国家宽",
                      "SG": "🇸🇬新加坡家宽", "TW": "🇹🇼台湾家宽",
                      "US": "🇺🇸美国家宽"}[cc]
-            name = "%s-%02d" % (label, i)
+            # Stable name from the IP tail so a manual selection in the
+            # client keeps pointing at the same exit across daily updates.
+            tail = "-".join(row["IP"].split(".")[-2:])
+            name = "%s-%s" % (label, tail)
+            if name in seen_names:
+                name = "%s-%02d" % (label, i)
+            seen_names.add(name)
             names.append(name); all_names.append(name)
             p = ['  - name: %s' % json.dumps(name, ensure_ascii=False),
                  "    type: openvpn",
