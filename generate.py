@@ -10,7 +10,7 @@ import urllib.request
 
 ENDPOINTS = ["https://www.vpngate.net/api/iphone/", "https://www.vpngate.jp/api/iphone/",
              "https://raw.githubusercontent.com/GeorgeXie2333/vpngate-list-mirror/main/data/vpngate.csv"]
-CAPS = {"JP": 12, "KR": 12, "SG": 8, "TW": 8, "US": 8}
+CAPS = {"JP": 16, "TW": 8, "SG": 8, "KR": 16, "US": 4}
 TOKEN = re.compile(r"^[A-Za-z0-9._:-]+$")
 
 def fetch_rows():
@@ -151,7 +151,9 @@ def fraud_verdict(ip):
             m = re.search(re.escape(label) + r"\s+(Yes|No|Unknown)\b", text, re.I)
             if m:
                 detail["scam_" + key] = m.group(1).capitalize()
-                if detail["scam_" + key] == "Yes":
+                # VPNGate servers are inherently flagged as VPN endpoints;
+                # that flag alone does not exclude (it only deprioritizes).
+                if detail["scam_" + key] == "Yes" and key != "vpn":
                     ok = False
         hits = [n for n in ("Firehol", "IPsum", "Spamhaus", "X4Bnet",
                             "Barracuda", "SORBS")
@@ -236,20 +238,27 @@ def main():
         # volunteers first: dead/stale list entries are the main cause
         # of Error nodes in the client.
         main_pool = [(r, o) for r, o in pool if tier(r) == 0
-                     and r["_speed"] >= 20_000_000
-                     and o["proto"].startswith("tcp")
-                     and r.get("_sessions", 0) >= 20
-                     and r.get("_uptime", 0) > 0
-                     and reachable.get(r["IP"], True)]
-        chosen, fraud_checked = [], 0
+                     and r["_speed"] >= 5_000_000
+                     and r.get("_sessions", 0) >= 10
+                     and r.get("_uptime", 0) > 0]
+        # TCP first (chains more reliably), UDP kept as fill: the
+        # client's own delay test showed UDP nodes working via hy2.
+        main_pool.sort(key=lambda x: (0 if x[1]["proto"].startswith("tcp") else 1,
+                                      -x[0]["_score"]))
+        clean, flagged, fraud_checked = [], [], 0
         for r, o in main_pool:
-            if len(chosen) >= cap or fraud_checked >= cap * 3:
+            if len(clean) >= cap or fraud_checked >= cap * 3:
                 break
             fraud_checked += 1
             ok, detail = fraud_verdict(r["IP"])
             r["_fraud"] = detail
-            if ok:
-                chosen.append((r, o))
+            if not ok:
+                continue
+            if detail.get("scam_vpn") == "Yes":
+                flagged.append((r, o))
+            else:
+                clean.append((r, o))
+        chosen = (clean + flagged)[:cap]
         selected[cc] = chosen
         report[cc] = {
             "candidates": len(pool),
