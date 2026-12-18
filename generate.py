@@ -153,13 +153,12 @@ def main():
         pool = [(r, o) for r, o in candidates if r["CountryShort"] == cc
                 and verdicts.get(r["IP"], {}).get("countryCode", cc) == cc]
         pool.sort(key=lambda x: (tier(x[0]), -x[0]["_score"]))
-        main_pool = [(r, o) for r, o in pool if tier(r) < 3
+        # Pure residential only: ip-api proxy=false AND hosting=false.
+        # No proxy-only, unknown, hosting or public-vpn spares, ever.
+        main_pool = [(r, o) for r, o in pool if tier(r) == 0
+                     and r["_speed"] >= 5_000_000
                      and reachable.get(r["IP"], True)]
-        spares = [(r, o) for r, o in pool if tier(r) == 3
-                  and reachable.get(r["IP"], True)]
         chosen = main_pool[:cap]
-        if len(chosen) < 3:
-            chosen += spares[:3 - len(chosen)]
         selected[cc] = chosen
         report[cc] = {
             "candidates": len(pool),
