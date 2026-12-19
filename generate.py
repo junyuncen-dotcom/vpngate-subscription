@@ -23,7 +23,7 @@ def fetch_rows():
                  if l.strip() and not l.startswith("*")]
         for row in csv.DictReader(io.StringIO("\n".join(lines))):
             cc = row.get("CountryShort")
-            if cc not in CAPS or not row.get("IP"):
+            if not cc or not row.get("IP"):
                 continue
             try:
                 row["_score"] = int(row["Score"]); row["_speed"] = int(row["Speed"])
@@ -47,7 +47,7 @@ def fetch_rows():
                  if l.strip() and not l.startswith("*")]
         for row in csv.DictReader(io.StringIO("\n".join(lines))):
             cc = row.get("CountryShort")
-            if cc not in CAPS or not row.get("IP"):
+            if not cc or not row.get("IP"):
                 continue
             try:
                 row["_score"] = int(row["Score"]); row["_speed"] = int(row["Speed"])
@@ -216,6 +216,19 @@ def load_client_feedback():
         pass
     return alive, dead, prev
 
+def load_ipip_excluded():
+    """ipip.nz reference gate: purity<40 or blacklist>=2 excludes."""
+    import os
+    out=set()
+    try:
+        data=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"ipip-scores.json")))
+        for ip,v in data.items():
+            if (v.get("purity") is not None and v["purity"]<40) or v.get("blacklist_hits",0)>=2:
+                out.add(ip)
+    except Exception:
+        pass
+    return out
+
 def tcp_ok(server, port):
     try:
         with socket.create_connection((server, port), timeout=3):
@@ -275,7 +288,8 @@ def main():
         # TCP only (UDP chains poorly), actively used and long-lived
         # volunteers first: dead/stale list entries are the main cause
         # of Error nodes in the client.
-        main_pool = [(r, o) for r, o in pool if tier(r) == 0
+        _ipip_excl = load_ipip_excluded()
+        main_pool = [(r, o) for r, o in pool if tier(r) == 0 and r["IP"] not in _ipip_excl
                      and r["_speed"] >= 5_000_000
                      and r.get("_sessions", 0) >= 10
                      and r.get("_uptime", 0) > 0]
@@ -319,10 +333,16 @@ def main():
             "selected_udp_untested": sum(1 for r, o in chosen if o["proto"].startswith("udp")),
             "isps": sorted({verdicts[r["IP"]].get("isp", "?") for r, _ in chosen
                             if r["IP"] in verdicts})[:6],
+            "selected_details": [{"ip": r["IP"], "speed_mbps": round(r["_speed"]/1e6,1),
+                "sessions": r.get("_sessions"), "proto": o["proto"],
+                "fraud": (r.get("_fraud") or {}).get("scamalytics_fraud"),
+                "vpn_flag": (r.get("_fraud") or {}).get("scam_vpn"),
+                "isp": verdicts.get(r["IP"],{}).get("isp")} for r,o in chosen],
         }
 
     proxies, groups, all_names, seen_names = [], [], [], set()
-    for cc in CAPS:
+    ordered = [c for c in ("JP","TW","SG","KR","US") if selected.get(c)] + sorted(c for c in selected if c not in ("JP","TW","SG","KR","US") and selected[c])
+    for cc in ordered:
         names = []
         for i, (row, o) in enumerate(selected[cc], 1):
             label = {"JP": "🇯🇵日本家宽", "KR": "🇰🇷韩国家宽",
@@ -332,7 +352,16 @@ def main():
                      "CA": "🇨🇦加拿大家宽", "AU": "🇦🇺澳大利亚家宽",
                      "NL": "🇳🇱荷兰家宽", "ES": "🇪🇸西班牙家宽",
                      "IT": "🇮🇹意大利家宽", "HK": "🇭🇰香港家宽",
-                     "PL": "🇵🇱波兰家宽"}.get(cc, cc + "家宽")
+                     "PL": "🇵🇱波兰家宽", "RU": "🇷🇺俄罗斯家宽", "TH": "🇹🇭泰国家宽",
+                     "VN": "🇻🇳越南家宽", "ID": "🇮🇩印度尼西亚家宽", "MY": "🇲🇾马来西亚家宽",
+                     "PH": "🇵🇭菲律宾家宽", "IN": "🇮🇳印度家宽", "BR": "🇧🇷巴西家宽",
+                     "MX": "🇲🇽墨西哥家宽", "AR": "🇦🇷阿根廷家宽", "CL": "🇨🇱智利家宽",
+                     "ZA": "🇿🇦南非家宽", "TR": "🇹🇷土耳其家宽", "UA": "🇺🇦乌克兰家宽",
+                     "SE": "🇸🇪瑞典家宽", "NO": "🇳🇴挪威家宽", "FI": "🇫🇮芬兰家宽",
+                     "DK": "🇩🇰丹麦家宽", "CH": "🇨🇭瑞士家宽", "AT": "🇦🇹奥地利家宽",
+                     "BE": "🇧🇪比利时家宽", "CZ": "🇨🇿捷克家宽", "RO": "🇷🇴罗马尼亚家宽",
+                     "HU": "🇭🇺匈牙利家宽", "PT": "🇵🇹葡萄牙家宽", "GR": "🇬🇷希腊家宽",
+                     "IE": "🇮🇪爱尔兰家宽", "NZ": "🇳🇿新西兰家宽"}.get(cc, cc + "家宽")
             # Stable name from the IP tail so a manual selection in the
             # client keeps pointing at the same exit across daily updates.
             tail = "-".join(row["IP"].split(".")[-2:])
@@ -367,7 +396,7 @@ def main():
                  "    interval: 300", "    tolerance: 100", "    lazy: false",
                  "    proxies:"] +
                 ["      - %s" % json.dumps(n, ensure_ascii=False) for n in names]))
-    auto = ["自动-" + cc for cc in CAPS if selected[cc]]
+    auto = ["自动-" + cc for cc in ordered if selected[cc]]
     select_group = "\n".join(
         ['  - name: "节点选择"', "    type: select", "    proxies:"] +
         ["      - %s" % json.dumps(n, ensure_ascii=False) for n in auto + all_names])

@@ -72,8 +72,13 @@ def main():
         for p in proxies:
             name, server = p["name"], str(p["server"])
             cc = next((c for c, kw in (("JP", "日本"), ("KR", "韩国"),
-                       ("SG", "新加坡"), ("TW", "台湾"), ("US", "美国"))
-                       if kw in name), "??")
+                       ("SG", "新加坡"), ("TW", "台湾"), ("US", "美国"),
+                       ("RU", "俄罗斯"), ("TH", "泰国"), ("VN", "越南"),
+                       ("DE", "德国"), ("GB", "英国"), ("FR", "法国"),
+                       ("CA", "加拿大"), ("AU", "澳大利亚"), ("NL", "荷兰"),
+                       ("ES", "西班牙"), ("IT", "意大利"), ("HK", "香港"),
+                       ("PL", "波兰"))
+                       if kw in name), "OTHER")
             rec = {"name": name, "server": server, "country": cc,
                    "exit_ip": None, "delay_ms": None, "mbps": None,
                    "pass": False, "reason": ""}
@@ -139,12 +144,19 @@ def main():
         "new": sorted(now_ips - prev_ips),
         "expired": sorted(prev_ips - now_ips),
         "by_country": {c: sum(1 for r in passed if r["country"] == c)
-                       for c in ("JP", "KR", "SG", "TW", "US")},
+                       for c in sorted({r["country"] for r in passed} |
+                                       {"JP", "KR", "SG", "TW", "US"})},
     }
     if len(passed) < MIN_PASS:
-        print(json.dumps({"error": "only %d passed, keeping old sub.yaml"
-                          % len(passed), **summary}, ensure_ascii=False))
-        return 1
+        # Keep old sub.yaml, but still write report.json so the failure
+        # is visible in the repo; return 0 so the workflow commit step
+        # runs and publishes the report (sub.yaml itself is unchanged).
+        summary["error"] = ("only %d passed (< %d), keeping old sub.yaml"
+                            % (len(passed), MIN_PASS))
+        with open(prev_path, "w") as f:
+            json.dump(summary, f, ensure_ascii=False, indent=1)
+        print(json.dumps(summary, ensure_ascii=False))
+        return 0
     keep = {r["name"] for r in passed}
     final = dict(cand)
     final["proxies"] = [p for p in proxies if p["name"] in keep]
