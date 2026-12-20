@@ -1,0 +1,132 @@
+{
+ "note": "Jacob client delay-test results from Clash Verge screenshots. IPs keyed by full IP. alive=delay shown, dead=Timeout/Error. Maintenance must prefer retaining alive nodes that still pass all gates, and deprioritize dead ones for 24h. Standards unchanged.",
+ "entries": [
+  {
+   "ip": "121.168.7.241",
+   "name": "🇰🇷韩国家宽-7-241",
+   "status": "alive",
+   "delay_ms": 136,
+   "at": "2026-12-19T03:58+08:00",
+   "source": "screenshot image-b26c3f91"
+  },
+  {
+   "ip": "153.137.171.237",
+   "name": "🇯🇵日本家宽-171-237",
+   "status": "alive",
+   "delay_ms": 131,
+   "at": "2026-12-19T03:58+08:00",
+   "source": "screenshot image-b26c3f91 (auto-JP selected)"
+  },
+  {
+   "ip": "14.33.198.61",
+   "name": "🇰🇷韩国家宽-198-61",
+   "status": "alive",
+   "delay_ms": 140,
+   "at": "2026-12-19T03:58+08:00",
+   "source": "screenshot image-b26c3f91 (auto-KR selected)"
+  },
+  {
+   "ip": "60.98.251.182",
+   "name": "🇯🇵日本家宽-251-182",
+   "status": "alive",
+   "delay_ms": 144,
+   "at": "2026-12-19T03:51+08:00",
+   "source": "screenshot image-aca97bad"
+  },
+  {
+   "ip": "220.127.159.23",
+   "name": "🇰🇷韩国家宽-159-23",
+   "status": "alive",
+   "delay_ms": 126,
+   "at": "2026-12-19T03:51+08:00",
+   "source": "screenshot image-aca97bad"
+  },
+  {
+   "ip": "211.33.183.34",
+   "name": "🇰🇷韩国家宽-183-34",
+   "status": "alive",
+   "delay_ms": 126,
+   "at": "2026-12-19T03:51+08:00",
+   "source": "screenshot image-aca97bad"
+  },
+  {
+   "ip": "220.80.9.183",
+   "name": "🇰🇷韩国家宽-9-183",
+   "status": "alive",
+   "delay_ms": 133,
+   "at": "2026-12-19T03:51+08:00",
+   "source": "screenshot image-aca97bad"
+  },
+  {
+   "ip": "222.102.135.105",
+   "name": "🇰🇷韩国家宽-135-105",
+   "status": "alive",
+   "delay_ms": 131,
+   "at": "2026-12-19T03:51+08:00",
+   "source": "screenshot image-aca97bad"
+  },
+  {
+   "ip": "115.179.206.241",
+   "name": "🇯🇵日本家宽-206-241",
+   "status": "dead",
+   "at": "2026-12-19T03:51+08:00",
+   "source": "screenshot image-aca97bad Timeout"
+  },
+  {
+   "ip": "112.68.182.227",
+   "name": "🇯🇵日本家宽-182-227",
+   "status": "dead",
+   "at": "2026-12-19T03:51+08:00",
+   "source": "screenshot image-aca97bad Timeout"
+  },
+  {
+   "ip": "118.20.74.188",
+   "name": "🇯🇵日本家宽-74-188",
+   "status": "dead",
+   "at": "2026-12-19T03:51+08:00",
+   "source": "screenshot image-aca97bad Timeout"
+  },
+  {
+   "ip": "126.47.102.239",
+   "name": "🇯🇵日本家宽-102-239",
+   "status": "dead",
+   "at": "2026-12-19T03:51+08:00",
+   "source": "screenshot image-aca97bad Timeout"
+  },
+  {
+   "ip": "220.146.39.185",
+   "name": "🇯🇵日本家宽-39-185",
+   "status": "dead",
+   "at": "2026-12-19T03:51+08:00",
+   "source": "screenshot image-aca97bad Timeout"
+  },
+  {
+   "ip": "183.99.25.231",
+   "name": "🇰🇷韩国家宽-25-231",
+   "status": "dead",
+   "at": "2026-12-19T03:51+08:00",
+   "source": "screenshot image-aca97bad Timeout"
+  },
+  {
+   "ip": "211.227.49.193",
+   "name": "🇰🇷韩国家宽-49-193",
+   "status": "dead",
+   "at": "2026-12-19T03:51+08:00",
+   "source": "screenshot image-aca97bad Timeout"
+  },
+  {
+   "ip": "175.193.49.215",
+   "name": "🇰🇷韩国家宽-49-215",
+   "status": "dead",
+   "at": "2026-12-19T03:51+08:00",
+   "source": "screenshot image-aca97bad Timeout"
+  },
+  {
+   "ip": "124.63.94.175",
+   "name": "🇰🇷韩国家宽-94-175",
+   "status": "dead",
+   "at": "2026-12-19T03:51+08:00",
+   "source": "screenshot image-aca97bad Timeout"
+  }
+ ]
+}

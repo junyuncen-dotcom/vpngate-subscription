@@ -1,0 +1,209 @@
+{
+ "27.105.56.243": {
+  "name": "URnetwork 台湾 SONET 固定出口",
+  "purity": 100,
+  "risk_pct": 0,
+  "blacklist_hits": 0,
+  "checked_at": "2026-12-19T04:02+08:00",
+  "source": "ipip.nz ip-check"
+ },
+ "153.137.171.237": {
+  "name": "🇯🇵日本家宽-171-237",
+  "purity": 62,
+  "risk_pct": 38,
+  "blacklist_hits": 0,
+  "checked_at": "2026-12-19T04:03+08:00",
+  "source": "ipip.nz ip-check"
+ },
+ "112.72.189.203": {
+  "name": "🇰🇷韩国家宽-189-203",
+  "purity": 42,
+  "risk_pct": 58,
+  "blacklist_hits": 2,
+  "blacklists": [
+   "b.barracudacentral.org",
+   "dnsbl.spfbl.net"
+  ],
+  "checked_at": "2026-12-19T04:03+08:00",
+  "source": "ipip.nz ip-check",
+  "action": "blacklist>=2: remove at next maintenance per cron rule"
+ },
+ "121.168.7.241": {
+  "name": "🇰🇷韩国家宽-7-241",
+  "purity": 52,
+  "risk_pct": 48,
+  "checked_at": "2026-12-19T03:58+08:00",
+  "source": "Jacob ipip.nz screenshot"
+ },
+ "220.127.159.23": {
+  "name": "🇰🇷韩国家宽-159-23",
+  "purity": 52,
+  "risk_pct": 48,
+  "blacklist_hits": 1,
+  "blacklists": [
+   "dnsbl.spfbl.net"
+  ],
+  "checked_at": "2026-12-19T10:55+08:00",
+  "source": "ipip.nz ip-check"
+ },
+ "115.179.206.241": {
+  "name": "🇯🇵日本家宽-206-241",
+  "purity": 52,
+  "risk_pct": 48,
+  "blacklist_hits": 1,
+  "blacklists": [
+   "dnsbl.spfbl.net"
+  ],
+  "checked_at": "2026-12-19T10:55+08:00",
+  "source": "ipip.nz ip-check"
+ },
+ "14.50.219.188": {
+  "name": "🇰🇷韩国家宽-219-188 (candidate)",
+  "purity": 52,
+  "risk_pct": 48,
+  "blacklist_hits": 1,
+  "blacklists": [
+   "dnsbl.spfbl.net"
+  ],
+  "checked_at": "2026-12-19T10:55+08:00",
+  "source": "ipip.nz ip-check"
+ },
+ "114.183.14.132": {
+  "name": "🇯🇵日本家宽-14-132",
+  "purity": 42,
+  "risk_pct": 58,
+  "blacklist_hits": 2,
+  "blacklists": [
+   "bl.mailspike.net",
+   "dnsbl.spfbl.net"
+  ],
+  "checked_at": "2026-12-19T16:54+08:00",
+  "source": "ipip.nz ip-check",
+  "action": "blacklist>=2: excluded"
+ },
+ "221.150.184.121": {
+  "name": "🇰🇷韩国家宽-184-121",
+  "purity": 90,
+  "risk_pct": 10,
+  "blacklist_hits": 1,
+  "blacklists": [
+   "dnsbl.spfbl.net"
+  ],
+  "checked_at": "2026-12-19T16:54+08:00",
+  "source": "ipip.nz ip-check"
+ },
+ "180.183.134.68": {
+  "name": "🇹🇭泰国家宽-134-68",
+  "purity": 32,
+  "risk_pct": 68,
+  "blacklist_hits": 3,
+  "blacklists": [
+   "b.barracudacentral.org",
+   "bl.mailspike.net",
+   "dnsbl.spfbl.net"
+  ],
+  "checked_at": "2026-12-19T16:54+08:00",
+  "source": "ipip.nz ip-check",
+  "action": "purity<40 and blacklist>=2: excluded"
+ },
+ "121.86.50.104": {
+  "name": "🇯🇵日本家宽-50-104",
+  "purity": 42,
+  "risk_pct": 58,
+  "blacklist_hits": 2,
+  "blacklists": [
+   "zen.spamhaus.org",
+   "dnsbl.spfbl.net"
+  ],
+  "checked_at": "2026-12-19T22:55+08:00",
+  "source": "ipip.nz ip-check",
+  "action": "blacklist>=2: excluded"
+ },
+ "153.176.187.228": {
+  "name": "🇯🇵日本家宽-187-228",
+  "purity": 62,
+  "risk_pct": 38,
+  "blacklist_hits": 0,
+  "checked_at": "2026-12-20T04:56+08:00",
+  "source": "ipip.nz ip-check"
+ },
+ "210.96.1.227": {
+  "name": "🇰🇷韩国家宽-1-227",
+  "purity": 52,
+  "risk_pct": 48,
+  "blacklist_hits": 1,
+  "blacklists": [
+   "dnsbl.spfbl.net"
+  ],
+  "checked_at": "2026-12-20T04:56+08:00",
+  "source": "ipip.nz ip-check"
+ },
+ "223.204.13.45": {
+  "name": "🇹🇭泰国家宽-13-45",
+  "purity": 42,
+  "risk_pct": 58,
+  "blacklist_hits": 2,
+  "blacklists": [
+   "dnsbl.dronebl.org",
+   "dnsbl.spfbl.net"
+  ],
+  "checked_at": "2026-12-20T04:56+08:00",
+  "source": "ipip.nz ip-check",
+  "action": "blacklist>=2: excluded"
+ },
+ "58.152.117.236": {
+  "name": "🇭🇰香港家宽-117-236",
+  "purity": 42,
+  "risk_pct": 58,
+  "blacklist_hits": 2,
+  "blacklists": [
+   "bl.mailspike.net",
+   "dnsbl.spfbl.net"
+  ],
+  "checked_at": "2026-12-20T04:56+08:00",
+  "source": "ipip.nz ip-check",
+  "action": "blacklist>=2: excluded"
+ },
+ "175.206.221.254": {
+  "name": "🇰🇷韩国家宽-221-254",
+  "purity": 52,
+  "risk_pct": 48,
+  "blacklist_hits": 1,
+  "blacklists": [
+   "dnsbl.spfbl.net"
+  ],
+  "checked_at": "2026-12-20T10:54+08:00",
+  "source": "ipip.nz ip-check"
+ },
+ "175.208.215.225": {
+  "name": "🇰🇷韩国家宽-215-225",
+  "purity": 52,
+  "risk_pct": 48,
+  "blacklist_hits": 1,
+  "blacklists": [
+   "dnsbl.spfbl.net"
+  ],
+  "checked_at": "2026-12-20T10:54+08:00",
+  "source": "ipip.nz ip-check"
+ },
+ "126.108.84.24": {
+  "name": "🇯🇵日本家宽-84-24",
+  "purity": 52,
+  "risk_pct": 48,
+  "blacklist_hits": 1,
+  "blacklists": [
+   "dnsbl.spfbl.net"
+  ],
+  "checked_at": "2026-12-20T10:54+08:00",
+  "source": "ipip.nz ip-check"
+ },
+ "59.135.173.211": {
+  "name": "🇯🇵日本家宽-173-211",
+  "purity": 61,
+  "risk_pct": 39,
+  "blacklist_hits": 0,
+  "blacklists": [],
+  "checked_at": "2026-12-20T10:54+08:00",
+  "source": "ipip.nz ip-check"
+ }
+}

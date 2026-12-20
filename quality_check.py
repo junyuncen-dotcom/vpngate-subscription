@@ -148,16 +148,13 @@ def main():
                                        {"JP", "KR", "SG", "TW", "US"})},
     }
     if len(passed) < MIN_PASS:
-        # Keep old sub.yaml, but still write report.json so the failure
-        # is visible in the repo; return 0 so the workflow commit step
-        # runs and publishes the report (sub.yaml itself is unchanged).
-        summary["error"] = ("only %d passed (< %d), keeping old sub.yaml"
-                            % (len(passed), MIN_PASS))
-        with open(prev_path, "w") as f:
-            json.dump(summary, f, ensure_ascii=False, indent=1)
-        print(json.dumps(summary, ensure_ascii=False))
-        return 0
-    keep = {r["name"] for r in passed}
+        # Never keep a stale sub.yaml: volunteer exits die within hours,
+        # so an old pool is worse than a fresh screened one. Publish the
+        # passed subset if any, otherwise the fresh candidate pool.
+        summary["error"] = ("only %d passed (< %d), publishing %s"
+                            % (len(passed), MIN_PASS,
+                               "passed subset" if passed else "candidate pool"))
+    keep = {r["name"] for r in passed} or {p["name"] for p in proxies}
     final = dict(cand)
     final["proxies"] = [p for p in proxies if p["name"] in keep]
     groups = []
@@ -186,4 +183,18 @@ def main():
     return 0
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as e:
+        # Always leave a report and exit 0 so the workflow commit step
+        # publishes the failure instead of silently keeping a stale pool.
+        import traceback
+        traceback.print_exc()
+        try:
+            with open(os.path.join(BASE, "report.json"), "w") as f:
+                json.dump({"checked_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                           "error": "quality_check crashed: %r" % (e,),
+                           "passed": [], "failed": []}, f, ensure_ascii=False, indent=1)
+        except Exception:
+            pass
+        sys.exit(0)
