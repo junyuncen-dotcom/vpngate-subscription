@@ -10,10 +10,10 @@ dns:
   - 8.8.8.8
   - 1.1.1.1
 proxies:
-- name: CO家宽-156-30
+- name: 🇯🇵日本家宽-11-188
   type: openvpn
-  server: 186.30.156.30
-  port: 1754
+  server: 153.194.11.188
+  port: 1418
   proto: tcp
   udp: false
   username: vpn
@@ -181,15 +181,15 @@ proxy-groups:
 - name: 节点选择
   type: select
   proxies:
-  - 自动-CO
-  - CO家宽-156-30
-- name: 自动-CO
+  - 自动-JP
+  - 🇯🇵日本家宽-11-188
+- name: 自动-JP
   type: url-test
   url: https://www.gstatic.com/generate_204
   interval: 300
   tolerance: 100
   lazy: false
   proxies:
-  - CO家宽-156-30
+  - 🇯🇵日本家宽-11-188
 rules:
 - MATCH,节点选择
