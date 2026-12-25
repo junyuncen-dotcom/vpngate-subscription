@@ -147,14 +147,24 @@ def main():
                        for c in sorted({r["country"] for r in passed} |
                                        {"JP", "KR", "SG", "TW", "US"})},
     }
-    if len(passed) < MIN_PASS:
-        # Never keep a stale sub.yaml: volunteer exits die within hours,
-        # so an old pool is worse than a fresh screened one. Publish the
-        # passed subset if any, otherwise the fresh candidate pool.
-        summary["error"] = ("only %d passed (< %d), publishing %s"
-                            % (len(passed), MIN_PASS,
-                               "passed subset" if passed else "candidate pool"))
-    keep = {r["name"] for r in passed} or {p["name"] for p in proxies}
+    if len(passed) >= MIN_PASS:
+        keep = {r["name"] for r in passed}
+    else:
+        # Never keep a stale sub.yaml, and never shrink to a tiny passed
+        # subset either: the US runner's delay gate systematically fails
+        # JP/KR nodes that are fine from Jacob's client (2026-12-21 05:05
+        # HKT run published 1 CO node and emptied JP/KR). Publish the
+        # fresh screened candidate pool, minus hard failures proven by
+        # the live test: exit-IP mismatch (fraud/relay) and IPPure
+        # fraud > 10 / non-residential. Delay-only and unreachable
+        # failures stay; the client's auto groups url-test around them.
+        hard_fail = {r["name"] for r in results
+                     if "exit IP mismatch" in r["reason"]
+                     or "IPPure" in r["reason"]}
+        keep = {p["name"] for p in proxies} - hard_fail
+        summary["error"] = ("only %d passed (< %d), publishing fresh "
+                            "candidate pool minus %d hard failures"
+                            % (len(passed), MIN_PASS, len(hard_fail)))
     final = dict(cand)
     final["proxies"] = [p for p in proxies if p["name"] in keep]
     groups = []
