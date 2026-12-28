@@ -1,6 +1,6 @@
 {
- "checked_at": "2026-12-27T19:24:58+0000",
- "candidates": 33,
+ "checked_at": "2026-12-28T00:31:50+0000",
+ "candidates": 36,
  "passed": [],
  "failed": [
   {
@@ -14,8 +14,8 @@
    "reason": "delay test failed: HTTPError"
   },
   {
-   "name": "🇯🇵日本家宽-228-227",
-   "server": "118.109.228.227",
+   "name": "🇯🇵日本家宽-15-233",
+   "server": "121.107.15.233",
    "country": "JP",
    "exit_ip": null,
    "delay_ms": null,
@@ -24,32 +24,30 @@
    "reason": "delay test failed: HTTPError"
   },
   {
-   "name": "🇯🇵日本家宽-1-70",
-   "server": "223.219.1.70",
+   "name": "🇯🇵日本家宽-63-218",
+   "server": "153.232.63.218",
    "country": "JP",
-   "exit_ip": "114.163.101.144",
-   "delay_ms": 1244,
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇯🇵日本家宽-95-154",
+   "server": "126.59.95.154",
+   "country": "JP",
+   "exit_ip": "126.59.95.154",
+   "delay_ms": 1205,
    "mbps": null,
    "pass": false,
    "reason": "data-plane failed: HTTPError",
-   "ippure_fraud": 51,
+   "ippure_fraud": 7,
    "ippure_residential": true
   },
   {
-   "name": "🇯🇵日本家宽-6-89",
-   "server": "59.138.6.89",
-   "country": "JP",
-   "exit_ip": "59.138.6.89",
-   "delay_ms": 1189,
-   "mbps": null,
-   "pass": false,
-   "reason": "data-plane failed: HTTPError",
-   "ippure_fraud": 5,
-   "ippure_residential": true
-  },
-  {
-   "name": "🇯🇵日本家宽-228-211",
-   "server": "110.132.228.211",
+   "name": "🇯🇵日本家宽-173-211",
+   "server": "59.135.173.211",
    "country": "JP",
    "exit_ip": null,
    "delay_ms": null,
@@ -58,207 +56,31 @@
    "reason": "delay test failed: HTTPError"
   },
   {
-   "name": "🇯🇵日本家宽-64-102",
-   "server": "126.121.64.102",
+   "name": "🇯🇵日本家宽-55-224",
+   "server": "118.16.55.224",
    "country": "JP",
-   "exit_ip": "126.121.64.102",
-   "delay_ms": 1255,
-   "mbps": 1.74,
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇯🇵日本家宽-83-218",
+   "server": "126.130.83.218",
+   "country": "JP",
+   "exit_ip": "126.130.83.218",
+   "delay_ms": 1899,
+   "mbps": 4.85,
    "pass": false,
    "reason": "delay over 1000 ms",
-   "ippure_fraud": 8,
-   "ippure_residential": true
-  },
-  {
-   "name": "🇯🇵日本家宽-59-175",
-   "server": "39.110.59.175",
-   "country": "JP",
-   "exit_ip": null,
-   "delay_ms": null,
-   "mbps": null,
-   "pass": false,
-   "reason": "delay test failed: HTTPError"
-  },
-  {
-   "name": "🇯🇵日本家宽-28-17",
-   "server": "180.198.28.17",
-   "country": "JP",
-   "exit_ip": null,
-   "delay_ms": null,
-   "mbps": null,
-   "pass": false,
-   "reason": "delay test failed: HTTPError"
-  },
-  {
-   "name": "🇯🇵日本家宽-88-2",
-   "server": "150.9.88.2",
-   "country": "JP",
-   "exit_ip": "150.9.88.2",
-   "delay_ms": 1677,
-   "mbps": 1.59,
-   "pass": false,
-   "reason": "delay over 1000 ms",
-   "ippure_fraud": 6,
-   "ippure_residential": true
-  },
-  {
-   "name": "🇯🇵日本家宽-130-114",
-   "server": "114.154.130.114",
-   "country": "JP",
-   "exit_ip": null,
-   "delay_ms": null,
-   "mbps": null,
-   "pass": false,
-   "reason": "delay test failed: HTTPError"
-  },
-  {
-   "name": "🇯🇵日本家宽-48-50",
-   "server": "60.103.48.50",
-   "country": "JP",
-   "exit_ip": null,
-   "delay_ms": null,
-   "mbps": null,
-   "pass": false,
-   "reason": "delay test failed: HTTPError"
-  },
-  {
-   "name": "🇯🇵日本家宽-81-209",
-   "server": "121.103.81.209",
-   "country": "JP",
-   "exit_ip": "121.103.81.209",
-   "delay_ms": 1193,
-   "mbps": null,
-   "pass": false,
-   "reason": "data-plane failed: HTTPError",
-   "ippure_fraud": 5,
-   "ippure_residential": true
-  },
-  {
-   "name": "🇯🇵日本家宽-148-226",
-   "server": "153.137.148.226",
-   "country": "JP",
-   "exit_ip": "153.137.148.226",
-   "delay_ms": 1326,
-   "mbps": 9.97,
-   "pass": false,
-   "reason": "delay over 1000 ms",
-   "ippure_fraud": 8,
-   "ippure_residential": true
-  },
-  {
-   "name": "🇯🇵日本家宽-13-153",
-   "server": "153.182.13.153",
-   "country": "JP",
-   "exit_ip": "153.182.13.153",
-   "delay_ms": 1210,
-   "mbps": 11.38,
-   "pass": false,
-   "reason": "delay over 1000 ms",
-   "ippure_fraud": 2,
-   "ippure_residential": true
-  },
-  {
-   "name": "🇯🇵日本家宽-159-161",
-   "server": "60.56.159.161",
-   "country": "JP",
-   "exit_ip": "60.56.159.161",
-   "delay_ms": 1340,
-   "mbps": null,
-   "pass": false,
-   "reason": "data-plane failed: HTTPError",
-   "ippure_fraud": 2,
-   "ippure_residential": true
-  },
-  {
-   "name": "🇰🇷韩国家宽-235-10",
-   "server": "175.199.235.10",
-   "country": "KR",
-   "exit_ip": null,
-   "delay_ms": null,
-   "mbps": null,
-   "pass": false,
-   "reason": "delay test failed: HTTPError"
-  },
-  {
-   "name": "🇰🇷韩国家宽-144-140",
-   "server": "121.147.144.140",
-   "country": "KR",
-   "exit_ip": null,
-   "delay_ms": null,
-   "mbps": null,
-   "pass": false,
-   "reason": "delay test failed: HTTPError"
-  },
-  {
-   "name": "🇰🇷韩国家宽-103-40",
-   "server": "121.186.103.40",
-   "country": "KR",
-   "exit_ip": "220.124.109.95",
-   "delay_ms": 1503,
-   "mbps": 2.32,
-   "pass": false,
-   "reason": "exit IP mismatch (fraud/relay)",
-   "ippure_fraud": 3,
-   "ippure_residential": true
-  },
-  {
-   "name": "🇰🇷韩国家宽-234-8",
-   "server": "211.111.234.8",
-   "country": "KR",
-   "exit_ip": "211.111.234.8",
-   "delay_ms": 2106,
-   "mbps": 0.88,
-   "pass": false,
-   "reason": "delay over 1000 ms",
-   "ippure_fraud": 3,
-   "ippure_residential": true
-  },
-  {
-   "name": "🇰🇷韩国家宽-153-52",
-   "server": "169.214.153.52",
-   "country": "KR",
-   "exit_ip": null,
-   "delay_ms": null,
-   "mbps": null,
-   "pass": false,
-   "reason": "delay test failed: HTTPError"
-  },
-  {
-   "name": "🇰🇷韩国家宽-247-100",
-   "server": "115.91.247.100",
-   "country": "KR",
-   "exit_ip": null,
-   "delay_ms": null,
-   "mbps": null,
-   "pass": false,
-   "reason": "delay test failed: HTTPError"
-  },
-  {
-   "name": "🇰🇷韩国家宽-199-220",
-   "server": "121.168.199.220",
-   "country": "KR",
-   "exit_ip": null,
-   "delay_ms": null,
-   "mbps": null,
-   "pass": false,
-   "reason": "delay test failed: HTTPError"
-  },
-  {
-   "name": "🇰🇷韩国家宽-134-16",
-   "server": "1.226.134.16",
-   "country": "KR",
-   "exit_ip": "58.232.211.162",
-   "delay_ms": 1507,
-   "mbps": 6.2,
-   "pass": false,
-   "reason": "exit IP mismatch (fraud/relay)",
    "ippure_fraud": 9,
    "ippure_residential": true
   },
   {
-   "name": "🇰🇷韩国家宽-126-152",
-   "server": "112.186.126.152",
-   "country": "KR",
+   "name": "🇯🇵日本家宽-136-82",
+   "server": "124.18.136.82",
+   "country": "JP",
    "exit_ip": null,
    "delay_ms": null,
    "mbps": null,
@@ -266,15 +88,89 @@
    "reason": "delay test failed: HTTPError"
   },
   {
-   "name": "🇰🇷韩国家宽-16-228",
-   "server": "59.25.16.228",
-   "country": "KR",
-   "exit_ip": "175.203.149.71",
-   "delay_ms": 1448,
-   "mbps": 1.91,
+   "name": "🇯🇵日本家宽-152-65",
+   "server": "60.71.152.65",
+   "country": "JP",
+   "exit_ip": "60.71.152.65",
+   "delay_ms": 1242,
+   "mbps": null,
    "pass": false,
-   "reason": "exit IP mismatch (fraud/relay)",
-   "ippure_fraud": 2,
+   "reason": "data-plane failed: HTTPError",
+   "ippure_fraud": 4,
+   "ippure_residential": true
+  },
+  {
+   "name": "🇯🇵日本家宽-55-99",
+   "server": "150.249.55.99",
+   "country": "JP",
+   "exit_ip": "150.249.55.99",
+   "delay_ms": 1437,
+   "mbps": null,
+   "pass": false,
+   "reason": "data-plane failed: HTTPError",
+   "ippure_fraud": 71,
+   "ippure_residential": true
+  },
+  {
+   "name": "🇯🇵日本家宽-200-24",
+   "server": "222.228.200.24",
+   "country": "JP",
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇯🇵日本家宽-9-12",
+   "server": "221.29.9.12",
+   "country": "JP",
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇯🇵日本家宽-201-15",
+   "server": "180.198.201.15",
+   "country": "JP",
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇯🇵日本家宽-194-143",
+   "server": "221.103.194.143",
+   "country": "JP",
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇯🇵日本家宽-60-56",
+   "server": "121.103.60.56",
+   "country": "JP",
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇯🇵日本家宽-67-22",
+   "server": "126.100.67.22",
+   "country": "JP",
+   "exit_ip": "126.100.67.22",
+   "delay_ms": 1266,
+   "mbps": null,
+   "pass": false,
+   "reason": "data-plane failed: HTTPError",
+   "ippure_fraud": 1,
    "ippure_residential": true
   },
   {
@@ -288,8 +184,8 @@
    "reason": "delay test failed: HTTPError"
   },
   {
-   "name": "🇰🇷韩国家宽-166-142",
-   "server": "221.149.166.142",
+   "name": "🇰🇷韩国家宽-102-40",
+   "server": "222.120.102.40",
    "country": "KR",
    "exit_ip": null,
    "delay_ms": null,
@@ -298,8 +194,8 @@
    "reason": "delay test failed: HTTPError"
   },
   {
-   "name": "🇰🇷韩国家宽-75-238",
-   "server": "220.116.75.238",
+   "name": "🇰🇷韩国家宽-87-157",
+   "server": "61.76.87.157",
    "country": "KR",
    "exit_ip": null,
    "delay_ms": null,
@@ -308,8 +204,8 @@
    "reason": "delay test failed: HTTPError"
   },
   {
-   "name": "🇰🇷韩国家宽-186-32",
-   "server": "221.154.186.32",
+   "name": "🇰🇷韩国家宽-226-15",
+   "server": "183.97.226.15",
    "country": "KR",
    "exit_ip": null,
    "delay_ms": null,
@@ -318,8 +214,32 @@
    "reason": "delay test failed: HTTPError"
   },
   {
-   "name": "🇰🇷韩国家宽-216-72",
-   "server": "59.187.216.72",
+   "name": "🇰🇷韩国家宽-81-237",
+   "server": "14.48.81.237",
+   "country": "KR",
+   "exit_ip": "14.48.81.237",
+   "delay_ms": 1469,
+   "mbps": 10.19,
+   "pass": false,
+   "reason": "delay over 1000 ms",
+   "ippure_fraud": 1,
+   "ippure_residential": true
+  },
+  {
+   "name": "🇰🇷韩国家宽-49-79",
+   "server": "211.201.49.79",
+   "country": "KR",
+   "exit_ip": "180.64.230.117",
+   "delay_ms": 4416,
+   "mbps": null,
+   "pass": false,
+   "reason": "data-plane failed: IncompleteRead",
+   "ippure_fraud": 6,
+   "ippure_residential": true
+  },
+  {
+   "name": "🇰🇷韩国家宽-86-199",
+   "server": "14.56.86.199",
    "country": "KR",
    "exit_ip": null,
    "delay_ms": null,
@@ -328,8 +248,8 @@
    "reason": "delay test failed: HTTPError"
   },
   {
-   "name": "🇰🇷韩国家宽-96-21",
-   "server": "61.80.96.21",
+   "name": "🇰🇷韩国家宽-14-198",
+   "server": "210.94.14.198",
    "country": "KR",
    "exit_ip": null,
    "delay_ms": null,
@@ -338,8 +258,70 @@
    "reason": "delay test failed: HTTPError"
   },
   {
-   "name": "AE家宽-197-208",
-   "server": "2.50.197.208",
+   "name": "🇰🇷韩国家宽-104-90",
+   "server": "210.105.104.90",
+   "country": "KR",
+   "exit_ip": "121.150.121.189",
+   "delay_ms": 1461,
+   "mbps": 2.41,
+   "pass": false,
+   "reason": "exit IP mismatch (fraud/relay)",
+   "ippure_fraud": 9,
+   "ippure_residential": true
+  },
+  {
+   "name": "🇰🇷韩国家宽-174-101",
+   "server": "121.185.174.101",
+   "country": "KR",
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇰🇷韩国家宽-66-179",
+   "server": "123.254.66.179",
+   "country": "KR",
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇰🇷韩国家宽-175-209",
+   "server": "182.220.175.209",
+   "country": "KR",
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇰🇷韩国家宽-110-228",
+   "server": "14.43.110.228",
+   "country": "KR",
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇰🇷韩国家宽-227-141",
+   "server": "121.164.227.141",
+   "country": "KR",
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇧🇷巴西家宽-184-226",
+   "server": "45.160.184.226",
    "country": "OTHER",
    "exit_ip": null,
    "delay_ms": null,
@@ -348,8 +330,50 @@
    "reason": "delay test failed: HTTPError"
   },
   {
-   "name": "🇹🇭泰国家宽-14-247",
-   "server": "183.89.14.247",
+   "name": "🇵🇭菲律宾家宽-99-52",
+   "server": "203.177.99.52",
+   "country": "OTHER",
+   "exit_ip": "203.177.99.52",
+   "delay_ms": 3243,
+   "mbps": null,
+   "pass": false,
+   "reason": "data-plane failed: HTTPError",
+   "ippure_fraud": 6,
+   "ippure_residential": true
+  },
+  {
+   "name": "🇹🇭泰国家宽-189-149",
+   "server": "171.5.189.149",
+   "country": "TH",
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇹🇭泰国家宽-113-102",
+   "server": "27.130.113.102",
+   "country": "TH",
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇹🇭泰国家宽-96-149",
+   "server": "27.130.96.149",
+   "country": "TH",
+   "exit_ip": null,
+   "delay_ms": null,
+   "mbps": null,
+   "pass": false,
+   "reason": "delay test failed: HTTPError"
+  },
+  {
+   "name": "🇹🇭泰国家宽-154-195",
+   "server": "180.183.154.195",
    "country": "TH",
    "exit_ip": null,
    "delay_ms": null,
@@ -359,10 +383,7 @@
   }
  ],
  "new": [],
- "expired": [
-  "124.143.110.37",
-  "153.169.212.118"
- ],
+ "expired": [],
  "by_country": {
   "JP": 0,
   "KR": 0,
@@ -370,5 +391,5 @@
   "TW": 0,
   "US": 0
  },
- "error": "only 0 passed (< 8), publishing fresh candidate pool minus 3 hard failures"
+ "error": "only 0 passed (< 8), publishing fresh candidate pool minus 1 hard failures"
 }
